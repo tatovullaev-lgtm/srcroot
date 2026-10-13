@@ -36,6 +36,7 @@ set(SRCS
  BmnSiliconDigitizer.cxx
  BmnSiliconHitMaker.cxx
  BmnSiliconDigit.cxx
+ SiliconHit.cxx
  BmnSiliconTrack.cxx
  BmnSiliconHit.cxx
  BmnSiliconHitProducer.cxx
