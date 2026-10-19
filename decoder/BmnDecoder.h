@@ -35,6 +35,7 @@
 #include "BmnScWallRaw2Digit.h"
 #include "BmnSiBTRaw2Digit.h"
 #include "BmnSiliconRaw2Digit.h"
+#include "SiliconRaw2Hit.h"
 #include "BmnTask.h"
 #include "BmnTof1Raw2Digit.h"
 #include "BmnTof2Raw2DigitNew.h"
@@ -170,6 +171,8 @@ class BmnDecoder : public BmnTask
     void SetSiliconMapping(TString map) { fSiliconMapFileName = map; }
 
     void SetSiBTMapping(TString map) { fSiBTMapFileName = map; }
+
+    void SetSiliconHitEnabled(Bool_t on) { fSiliconHitEnabled = on; }
 
     void SetCSCMapping(TString map) { fCscMapFileName = map; }
 
@@ -443,6 +446,7 @@ class BmnDecoder : public BmnTask
 
     // Digi arrays
     TClonesArray* silicon;
+    TClonesArray* siliconHit;
     TClonesArray* sibt;
     TClonesArray* gem;
     TClonesArray* csc;
@@ -478,6 +482,8 @@ class BmnDecoder : public BmnTask
     BmnGemRaw2Digit* fGemMapper;
     BmnVspRaw2Digit* fVspMapper;
     BmnSiliconRaw2Digit* fSiliconMapper;
+    SiliconRaw2Hit* fSiliconHitMaker;   //!
+    Bool_t fSiliconHitEnabled;
     BmnSiBTRaw2Digit* fSiBTMapper;
     BmnDchRaw2Digit* fDchMapper;
     BmnMwpcRaw2Digit* fMwpcMapper;

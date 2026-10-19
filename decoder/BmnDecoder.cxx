@@ -26,6 +26,7 @@
 #include "UniDetectorParameter.h"
 #include "UniRawFile.h"
 #include "UniRun.h"
+#include <cstdlib>
 // Double_t realtime = 0.0;
 // Double_t converterTime = 0.0;
 
@@ -114,6 +115,7 @@ BmnDecoder::BmnDecoder(TString file, TString outfile, ULong_t nEvents, ULong_t p
     , msc(nullptr)
     , t0raw(nullptr)
     , silicon(nullptr)
+    , siliconHit(nullptr)
     , sibt(nullptr)
     , gem(nullptr)
     , csc(nullptr)
@@ -143,6 +145,8 @@ BmnDecoder::BmnDecoder(TString file, TString outfile, ULong_t nEvents, ULong_t p
     , fGemMapper(nullptr)
     , fVspMapper(nullptr)
     , fSiliconMapper(nullptr)
+    , fSiliconHitMaker(nullptr)
+    , fSiliconHitEnabled(kFALSE)
     , fSiBTMapper(nullptr)
     , fDchMapper(nullptr)
     , fMwpcMapper(nullptr)
@@ -213,6 +217,8 @@ BmnDecoder::~BmnDecoder()
         delete fVspMapper;
     if (fSiliconMapper)
         delete fSiliconMapper;
+    if (fSiliconHitMaker)
+        delete fSiliconHitMaker;
     if (fSiBTMapper)
         delete fSiBTMapper;
     if (fDchMapper)
@@ -265,6 +271,8 @@ BmnDecoder::~BmnDecoder()
         delete mwpc;
     if (silicon)
         delete silicon;
+    if (siliconHit)
+        delete siliconHit;
     if (tof400)
         delete tof400;
     if (tof700)
@@ -460,6 +468,18 @@ BmnStatus BmnDecoder::DecodeOffline()
         RecalculatePedestals();
     }
 
+    if (fSiliconHitMaker) {
+        std::printf("[INFO] SiliconHit: lookup has %zu entries, collecting events for pedestals and noise\n",
+                    fSiliconHitMaker->GetLookupSize());
+        for (Long64_t iEv = 0; iEv < NRawTreeEvents && !fSiliconHitMaker->IsCalibrationFull(); ++iEv) {
+            fRawTree->GetEntry(iEv);
+            if (!eventHeaderDAQ)
+                continue;
+            fSiliconHitMaker->AddCalibEvent(adc128);
+        }
+        fSiliconHitMaker->FinalizeCalibration();
+    }
+    
     /******************  End of the 1st iter ******************/
     fCurEventType = kBMNPAYLOAD;
     fPrevEventType = fCurEventType;
@@ -625,6 +645,8 @@ BmnStatus BmnDecoder::DecodeOffline()
                 timer.Start();
                 if (fSiliconMapper)
                     fSiliconMapper->FillEvent(adc128, silicon);
+                if (fSiliconHitMaker)
+                    fSiliconHitMaker->FillEvent(adc128, siliconHit);
                 timer.Stop();
                 // rtime = timer.RealTime();
                 // ctime = timer.CpuTime();
@@ -1048,6 +1070,11 @@ void BmnDecoder::InitMappers(std::function<void(TString, TObject*)> branch_reg_f
         Register_Fun("SILICON", &silicon);
         fSiliconMapper = new BmnSiliconRaw2Digit(fPeriodId, run4init, fSiliconMapFileName, fBmnSetup);
         fSiliconMapper->SetVerbose(0);
+        if (fSiliconHitEnabled || getenv("SRCROOT_SILICON_HIT")) {
+            siliconHit = new TClonesArray("SiliconHit");
+            Register_Fun("SILICON_HIT", &siliconHit);
+            fSiliconHitMaker = new SiliconRaw2Hit(fSiliconMapper->GetMap());
+        }
 #ifdef ADC_QA
         fFsdQa = new BmnAdcQA(fPeriodId, run4init, "FSD");
 #endif
@@ -1287,6 +1314,8 @@ void BmnDecoder::ClearDigiArrays()
         sibt->Delete();
     if (silicon)
         silicon->Delete();
+    if (siliconHit)
+        siliconHit->Delete();
     if (tof400)
         tof400->Delete();
     if (tof700)

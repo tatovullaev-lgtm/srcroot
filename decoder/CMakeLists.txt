@@ -73,6 +73,7 @@ set(SRCS
  BmnTofCalRaw2Digit.cxx
  BmnLANDRaw2Digit.cxx
  BmnSiliconRaw2Digit.cxx
+ SiliconRaw2Hit.cxx
  BmnSiBTRaw2Digit.cxx
  BmnRawDataDecoder.cxx
  BmnAbstractThread.cxx
