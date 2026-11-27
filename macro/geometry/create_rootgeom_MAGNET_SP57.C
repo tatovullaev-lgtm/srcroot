@@ -274,7 +274,8 @@ void create_rootgeom_MAGNET_SP57() {
     TFile* geoFile = new TFile(geoFileName, "RECREATE");
     top->Write();
     geoFile->Close();
-    top->Draw("ogl");
+    top->Draw();
+//    top->Draw("ogl");
     
     // top->Draw("");
 }

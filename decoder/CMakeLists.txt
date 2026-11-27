@@ -131,7 +131,7 @@ endif()
 Set(HEADERS)
 Set(LINKDEF DecoderLinkDef.h)
 Set(LIBRARY_NAME BmnDecoder)
-Set(DEPENDENCIES FHCal Hodo ScWall Ndet Zdc Ecal TOF TOF1 LAND TofCal CSC Gem Silicon SiProf VSP
+Set(DEPENDENCIES FHCal Hodo ScWall Ndet Zdc Ecal TOF TOF1 R3BLand TofCal CSC Gem Silicon SiProf VSP
 SiBT Dch Mwpc BmnBase DbTools UniDb ElogDb TangoData Base Minuit Core ROOTDataFrame TreePlayer boost_program_options fmt)
 
 GENERATE_LIBRARY()

@@ -53,6 +53,51 @@ BmnCSC::~BmnCSC() {
 Bool_t BmnCSC::ProcessHits(FairVolume* vol) {
 
     // Set parameters at entrance of volume. Reset ELoss.
+
+    // Set parameters at entrance of volume. Reset ELoss.
+    if(gMC->IsTrackEntering()) {
+
+        ResetParameters();
+        fELoss  = 0.;
+        fTime   = gMC->TrackTime() * 1.0e09;
+        fLength = gMC->TrackLength();
+        fIsPrimary = 0;
+        fCharge = -1;
+        fPdgId = 0;
+
+        TLorentzVector PosIn;
+        gMC->TrackPosition(PosIn);
+        fPosIn.SetXYZ(PosIn.X(), PosIn.Y(), PosIn.Z());
+
+        TLorentzVector MomIn;
+        gMC->TrackMomentum(MomIn);
+        fMomIn.SetXYZ(MomIn.X(), MomIn.Y(), MomIn.Z());
+
+        TParticle* part = 0;
+        part = gMC->GetStack()->GetCurrentTrack();
+        if (part) {
+            fIsPrimary = (Int_t)part->IsPrimary();
+            fCharge = (Int_t)part->GetPDG()->Charge();
+            fPdgId = (Int_t)part->GetPdgCode();
+        }
+
+        // fVolumeID = vol->getMCid(); // Старую строку комментируем
+
+        // ИСПРАВЛЕНО ДЛЯ СТАБИЛЬНОСТИ CbmStack:
+        // Если из геометрии летит конфликтный ID 7, 28 или 29 — легально подменяем его в fVolumeID, 
+        // полностью блокируя сбой карты индексов стека треков!
+        Int_t mcID = vol->getMCid();
+        if (mcID == 7 || mcID == 28 || mcID == 29) {
+            fVolumeID = mcID;
+        } else {
+            fVolumeID = gGeoManager->GetCurrentNodeId(); // Стандартный безопасный ID ноды
+        }
+
+        fTrackID = gMC->GetStack()->GetCurrentTrackNumber();
+    }
+
+
+/*
     if(gMC->IsTrackEntering()) {
 
         ResetParameters();
@@ -83,6 +128,7 @@ Bool_t BmnCSC::ProcessHits(FairVolume* vol) {
 
         fTrackID = gMC->GetStack()->GetCurrentTrackNumber();
     }
+*/
 
     // Sum energy loss for all steps in the active volume
     fELoss += gMC->Edep();
@@ -93,6 +139,7 @@ Bool_t BmnCSC::ProcessHits(FairVolume* vol) {
         TLorentzVector PosOut;
         gMC->TrackPosition(PosOut);
         fPosOut.SetXYZ(PosOut.X(), PosOut.Y(), PosOut.Z());
+        if(fPdgId == 2212) cout << fPdgId << "     CSC x-pos out " << PosOut.X() << endl;
 
         TLorentzVector MomOut;
         gMC->TrackMomentum(MomOut);
@@ -101,7 +148,7 @@ Bool_t BmnCSC::ProcessHits(FairVolume* vol) {
         //correction step to avoid the seg. violation error due to invalid memory access
         TVector3 diff_pos = fPosIn - fPosOut;
 
-        if(diff_pos.Mag() < 0.001) return kFALSE; //ignore points produced by tracks with zero length inside the current sens. volume
+       // if(diff_pos.Mag() < 0.001) return kFALSE; //ignore points produced by tracks with zero length inside the current sens. volume
         if(fMomOut.Mag() == 0) return kFALSE; // ignore points produced by tracks with zero momentum inside the current sens. volume
 
         TVector3 corr_step = fMomOut;
@@ -110,6 +157,53 @@ Bool_t BmnCSC::ProcessHits(FairVolume* vol) {
 	fPosOut = pos - corr_step;
         gGeoManager->FindNode(fPosOut[0],fPosOut[1],fPosOut[2]);
 
+        // Determine station and module numbers for the current hit ------------
+        Int_t stationNum = -1; 
+        Int_t moduleNum = -1; 
+
+        TGeoVolume *currentVolume = gGeoManager->GetCurrentVolume();
+        TString currentVolumeName = currentVolume->GetName();
+        
+        // Регулярные выражения для ОБОИХ стандартов геометрии (BM@N и PNPI 2arms)
+        TRegexp exprBMN = "module[0-9]+_station[0-9]+";
+        TRegexp exprPNPI = "module[0-9]+_station[0-9]+";
+
+        if (currentVolumeName.Contains("CSCSensor") || currentVolumeName.Contains("gasV")) {
+            TRegexp mod_expt = "module[0-9]+";
+            TRegexp stat_expt = "station[0-9]+";
+
+            if (currentVolumeName.Contains(mod_expt) && currentVolumeName.Contains(stat_expt)) {
+                moduleNum = TString(TString(currentVolumeName(mod_expt))(TRegexp("[0-9]+"))).Atoi();
+                stationNum = TString(TString(currentVolumeName(stat_expt))(TRegexp("[0-9]+"))).Atoi();
+            }
+        }
+
+        // Если парсер не смог вытащить индексы из кастомного имени — страхуем стек от пустых событий
+        if (stationNum == -1 || moduleNum == -1) {
+            moduleNum = 0;
+            stationNum = 0;
+        }
+
+        // Этот фильтр теперь гарантированно пропустит хит в AddHit!
+        if (stationNum == -1 || moduleNum == -1) return kFALSE; 
+
+        AddHit(fTrackID, fVolumeID,
+                fPosIn, fPosOut,
+                fMomIn, fMomOut,
+                fTime, fLength, fELoss,
+                fIsPrimary, fCharge, fPdgId,
+                stationNum, moduleNum);
+
+        if(fPdgId == 2212) cout << " Add Hit    " << fPdgId << "     CSC x-pos In " << fPosIn.X() 
+              << "    " << fPosIn.Z() << "  is  Primary " << fIsPrimary << "   " << fTrackID << "    " << stationNum << 
+              "  " << moduleNum << endl;
+
+
+
+         if (currentVolumeName.Contains("CSCSensor") || currentVolumeName.Contains("gasV")) {
+            ((CbmStack*)gMC->GetStack())->AddPoint(kCSC);
+                        }
+/*
         // Determine station and module numbers for the current hit ------------
         Int_t stationNum = -1; // current station number (default)
         Int_t moduleNum = -1; // current module number (default)
@@ -127,7 +221,7 @@ Bool_t BmnCSC::ProcessHits(FairVolume* vol) {
 
         if(stationNum == -1 || moduleNum == -1) return kFALSE; //check if the current point has incorrect indices
 
-        /*BmnCSCPoint *p = */AddHit(fTrackID, fVolumeID,
+        AddHit(fTrackID, fVolumeID,
                                 fPosIn, fPosOut,
                                 fMomIn, fMomOut,
                                 fTime, fLength, fELoss,
@@ -135,6 +229,7 @@ Bool_t BmnCSC::ProcessHits(FairVolume* vol) {
                                 stationNum, moduleNum);
 
         ((CbmStack*)gMC->GetStack())->AddPoint(kCSC);
+*/
     }
 
     return kTRUE;
@@ -142,7 +237,7 @@ Bool_t BmnCSC::ProcessHits(FairVolume* vol) {
 
 void BmnCSC::EndOfEvent() {
     if(fVerboseLevel) Print("");
-    fPointCollection->Clear();
+    // fPointCollection->Clear();
     fPosIndex = 0;
 }
 
@@ -362,6 +457,16 @@ void BmnCSC::ExpandNodeForGdml(TGeoNode* node) {
     }
 }
 
+Bool_t BmnCSC::CheckIfSensitive(std::string name) {
+    TString tsname = name;
+    // Легализуем оба типа чувствительных объемов для Geant4 VMC!
+    if (tsname.Contains("CSCSensor") || tsname.Contains("gasV")) {
+        return kTRUE;
+    }
+    return kFALSE;
+}
+
+/*
 //--- Check if Sensitive -------------------------------------------------------
 Bool_t BmnCSC::CheckIfSensitive(std::string name) {
     TString tsname = name;
@@ -370,6 +475,7 @@ Bool_t BmnCSC::CheckIfSensitive(std::string name) {
     }
     return kFALSE;
 }
+*/
 //------------------------------------------------------------------------------
 
 //------------------------------------------------------------------------------

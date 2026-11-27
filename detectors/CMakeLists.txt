@@ -1,5 +1,6 @@
 add_subdirectory (armTriggers)
 add_subdirectory (bc)
+add_subdirectory (TOFCalo)
 add_subdirectory (bd)
 add_subdirectory (SiBT)
 add_subdirectory (SiProf)

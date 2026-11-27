@@ -13,45 +13,36 @@
 #include "TGeoVolume.h"
 #include "TGeoMatrix.h"
 #include <string>
+#include <cmath>
+
+
+double degToRad(double degrees) {
+    return degrees * (M_PI / 180.0);
+}
 
 //Set Parameters of CSC --------------------------------------------------------
 const Int_t NStations = 4;      //stations in the detector
-const Int_t NMaxModules = 4;    //max. number of modules in a station
+const Int_t NMaxModules = 1;    //max. number of modules in a station
 
 //(X-Y-Z)Positions of stations
 
-const Double_t XStationPositions[NStations] = { 180. * sin(30.), 300. * sin(30.), 180. * sin(-30.), 300. * sin(-30.) }; //geometry center  (original)
-const Double_t YStationPositions[NStations] = { 0., 0., 0., 0. }; //geometry center (original)
-const Double_t ZStationPositions[NStations] = { 180., 300., 180., 300. }; //outer side nearest to the target (original)
+const Double_t First_CSC_dist = 127.656; // cm, Station numbers 0,2  distance to the first chambers (closest to the target)
+const Double_t Second_CSC_dist = 313.828; // cm, Station numbers 1,3 distance to the sewcond chambers (far from the target)
 
-//(X-Y-Z)Shifts of modules in each station
-const Double_t XModuleShifts[NStations][NMaxModules] = { //centers of gas volume
-    {0.0, 0.0, 0.0, 0.0},
-    {0.0, 0.0, 0.0, 0.0},
-    {0.0, 0.0, 0.0, 0.0},
-    {0.0, 0.0, 0.0, 0.0}
-};
-const Double_t YModuleShifts[NStations][NMaxModules] = { //centers of gas volume
-    {0.0, 0.0, 0.0, 0.0},
-    {0.0, 0.0, 0.0, 0.0},
-    {0.0, 0.0, 0.0, 0.0},
-    {0.0, 0.0, 0.0, 0.0}
-};
-const Double_t ZModuleShifts[NStations][NMaxModules] = { //distances from st.side to mod.side
-    {-6.0, -2.0, 2.0, 6.0},
-    {-6.0, -2.0, 2.0, 6.0},
-    {-6.0, -2.0, 2.0, 6.0},
-    {-6.0, -2.0, 2.0, 6.0}
-//    {-4.5, -1.5, 1.5, 4.5},
-//    {-4.5, -1.5, 1.5, 4.5}
-};
+const Double_t XStationPositions[NStations] = { First_CSC_dist * sin(degToRad(30.)), Second_CSC_dist * sin(degToRad(30.)), First_CSC_dist * sin(degToRad(-30.)), Second_CSC_dist * sin(degToRad(-30.)) }; //geometry center  (original)
+const Double_t YStationPositions[NStations] = { 0., 0., 0., 0. }; //geometry center (original)
+const Double_t ZStationPositions[NStations] = { First_CSC_dist * cos(degToRad(30.)), Second_CSC_dist * cos(degToRad(30.)), First_CSC_dist * cos(degToRad(-30.)), Second_CSC_dist * cos(degToRad(-30.))}; //outer side nearest to the target (original)
+
+//wrk const Double_t XStationPositions[NStations] = { 63.8281, 156.914, -63.8281, -156.914 }; //geometry center  (original)
+//wrk const Double_t YStationPositions[NStations] = { 0., 0., 0., 0. }; //geometry center (original)
+//wrk const Double_t ZStationPositions[NStations] = { 110.554 , 271.783, 110.554, 271.783}; //outer side nearest to the target (original)
 
 //Sizes of elements (cm) -------------------------------------------------------
 
 //Gas volume sizes (module: half of station)
 const Double_t XGasSize[NStations] = {50., 100., 50., 100.};
 const Double_t YGasSize[NStations] = {50., 100., 50., 100.};
-const Double_t ZGasSize[NStations] = {0.76, 0.76, 0.76, 0.76};
+const Double_t ZGasSize[NStations] = {0.44, 0.44, 0.44, 0.44};
 
 //Sensitive volume sizes (module: half of station)
 const Double_t XSensSize[NStations] = {50., 100., 50., 100.};
@@ -61,16 +52,24 @@ const Double_t ZSensSize[NStations] = {0.075, 0.075, 0.075, 0.075};
 //Sensitive volume Cu cover sizes (module: half of station)
 const Double_t XCuSize[NStations] = {50., 100., 50., 100.};
 const Double_t YCuSize[NStations] = {50., 100., 50., 100.}; 
-const Double_t ZCuSize[NStations] = {0.0017, 0.0017, 0.0017, 0.0017};
+const Double_t ZCuSize[NStations] = {0.0018, 0.0018, 0.0018, 0.0018};
 
-//Frame sizes
-const Double_t dXFrameSize = 4.5;
-const Double_t dYFrameSize = 4.5;
-const Double_t dZFrameSize = 3.26;
+//Sensitive volume HoneyComb 1 sizes (module: center of station)
+const Double_t XHoneyComb1Size[NStations] = {50., 100., 50., 100.};
+const Double_t YHoneyComb1Size[NStations] = {50., 100., 50., 100.}; 
+const Double_t ZHoneyComb1Size[NStations] = {0.4, 0.4, 0.4, 0.4};
 
-//Side panel sizes
-const Double_t dZFiberglassPanel = 0.1;
-const Double_t dZHoneycombPanel = 1.05;
+Double_t wireRadius = 0.025;  // 50 мкм диаметр = 0.025 мм радиус
+         
+
+
+//(X-Y-Z)Shifts of modules in each station
+const Double_t XModuleShifts[NStations][NMaxModules] = { //centers of gas volume
+    {0.0}, {0.0}, {0.0}, {0.0} };
+const Double_t YModuleShifts[NStations][NMaxModules] = { //centers of gas volume
+    {0.0}, {0.0}, {0.0}, {0.0} };
+const Double_t ZModuleShifts[NStations][NMaxModules] = { //distances from st.side to mod.side
+    {0.0}, {0.0}, {0.0}, {0.0} };
 
 
 //------------------------------------------------------------------------------
@@ -87,6 +86,8 @@ TGeoMedium *pMedCopper = 0;
 TGeoMedium *pMedArCO27030 = 0;
 TGeoMedium *pMedArgonIsobutane7525 = 0;
 TGeoMedium *pMedRohacell = 0;
+TGeoMedium *pHoneycomb = 0;
+TGeoMedium *pMedTungsten = 0;
 
 class FairGeoMedia;
 class FairGeoBuilder;
@@ -103,6 +104,13 @@ void DefineRequiredMedia(FairGeoMedia* geoMedia, FairGeoBuilder* geoBuild) {
     pMedAir = gGeoManager->GetMedium("air");
     if ( ! pMedAir ) Fatal("Main", "Medium air not found");
 
+    //honeycomb medium
+    FairGeoMedium* mHoneycomb = geoMedia->getMedium("AramidHoneyComb");
+    if ( ! mHoneycomb ) Fatal("Main", "FairMedium AramidHoneyComb not found");
+    geoBuild->createMedium(mHoneycomb);
+    pHoneycomb = gGeoManager->GetMedium("AramidHoneyComb");
+    if ( ! pHoneycomb ) Fatal("Main", "Medium AramidHoneyComb not found");
+
     //carbon medium
     FairGeoMedium* mCarbon = geoMedia->getMedium("carbon");
     if ( ! mCarbon  ) Fatal("Main", "FairMedium carbon not found");
@@ -110,14 +118,12 @@ void DefineRequiredMedia(FairGeoMedia* geoMedia, FairGeoBuilder* geoBuild) {
     pMedCarbon = gGeoManager->GetMedium("carbon");
     if ( ! pMedCarbon ) Fatal("Main", "Medium carbon not found");
 
-//YN
     //G10 medium
     FairGeoMedium* mG10 = geoMedia->getMedium("G10");
     if ( ! mG10  ) Fatal("Main", "FairMedium G10 not found");
     geoBuild->createMedium(mG10);
     pMedG10 = gGeoManager->GetMedium("G10");
     if ( ! pMedG10 ) Fatal("Main", "Medium G10 not found");
-//YN
 
     //fiberglass medium
     FairGeoMedium* mFiberGlass = geoMedia->getMedium("fiberglass");
@@ -155,6 +161,14 @@ void DefineRequiredMedia(FairGeoMedia* geoMedia, FairGeoBuilder* geoBuild) {
     pMedCopper = gGeoManager->GetMedium("copper");
     if (!pMedCopper)
         Fatal("Main", "Medium copper not found");
+
+
+    //tungten medium
+    FairGeoMedium* mTungsten = geoMedia->getMedium("tungsten");
+    if ( ! mTungsten ) Fatal("Main", "FairMedium tungsten not found");
+    geoBuild->createMedium(mTungsten);
+    pMedTungsten = gGeoManager->GetMedium("tungsten");
+    if ( ! pMedTungsten ) Fatal("Main", "Medium tungsten not found");
 
 }
 
@@ -206,34 +220,15 @@ void create_rootgeom_CSC_for_SRC_PNPI_2arms() {
         TGeoVolume *station = CreateStation(TString("station")+TString::Itoa(stationNum, 10));
 
         TGeoVolume *module0 = CreateModule(TString("module0_")+station->GetName());
-        TGeoVolume *module1 = CreateModule(TString("module1_")+station->GetName());
-        TGeoVolume *module2 = CreateModule(TString("module2_")+station->GetName());
-        TGeoVolume *module3 = CreateModule(TString("module3_")+station->GetName());
 
         TGeoCombiTrans *module0_transform = new TGeoCombiTrans();
-//            module0_transform->RotateY(-30);
             module0_transform->SetTranslation(XModuleShifts[stationNum][0], YModuleShifts[stationNum][0], ZModuleShifts[stationNum][0]);
 
-        TGeoCombiTrans *module1_transform = new TGeoCombiTrans();
-//            module1_transform->RotateY(-30);
-            module1_transform->SetTranslation(XModuleShifts[stationNum][1], YModuleShifts[stationNum][1], ZModuleShifts[stationNum][1]);
-
-        TGeoCombiTrans *module2_transform = new TGeoCombiTrans();
-//            module2_transform->RotateY(-30);
-            module2_transform->SetTranslation(XModuleShifts[stationNum][2], YModuleShifts[stationNum][2], ZModuleShifts[stationNum][2]);
-
-        TGeoCombiTrans *module3_transform = new TGeoCombiTrans();
-//            module3_transform->RotateY(-30);
-            module3_transform->SetTranslation(XModuleShifts[stationNum][3], YModuleShifts[stationNum][3], ZModuleShifts[stationNum][3]);
-
         TGeoCombiTrans *station_transform = new TGeoCombiTrans();
-        station_transform->RotateY(-30);
+        station_transform->RotateY(30);
         station_transform->SetTranslation(XStationPositions[stationNum], YStationPositions[stationNum], ZStationPositions[stationNum]);
 
         station->AddNode(module0, 0, new TGeoCombiTrans(*module0_transform));
-        station->AddNode(module1, 1, new TGeoCombiTrans(*module1_transform));
-        station->AddNode(module2, 2, new TGeoCombiTrans(*module2_transform));
-        station->AddNode(module3, 3, new TGeoCombiTrans(*module3_transform));
 
         CSC->AddNode(station, 0, station_transform);
     }
@@ -248,38 +243,18 @@ void create_rootgeom_CSC_for_SRC_PNPI_2arms() {
         TGeoVolume *station1 = CreateStation(TString("station1")+TString::Itoa(stationNum, 10));
 
         TGeoVolume *module0 = CreateModule(TString("module0_")+station1->GetName());
-        TGeoVolume *module1 = CreateModule(TString("module1_")+station1->GetName());
-        TGeoVolume *module2 = CreateModule(TString("module2_")+station1->GetName());
-        TGeoVolume *module3 = CreateModule(TString("module3_")+station1->GetName());
 
         TGeoCombiTrans *module0_transform = new TGeoCombiTrans();
             module0_transform->SetTranslation(XModuleShifts[stationNum][0], YModuleShifts[stationNum][0], ZModuleShifts[stationNum][0]);
 
-        TGeoCombiTrans *module1_transform = new TGeoCombiTrans();
-            module1_transform->SetTranslation(XModuleShifts[stationNum][1], YModuleShifts[stationNum][1], ZModuleShifts[stationNum][1]);
-
-        TGeoCombiTrans *module2_transform = new TGeoCombiTrans();
-            module2_transform->SetTranslation(XModuleShifts[stationNum][2], YModuleShifts[stationNum][2], ZModuleShifts[stationNum][2]);
-
-        TGeoCombiTrans *module3_transform = new TGeoCombiTrans();
-            module3_transform->SetTranslation(XModuleShifts[stationNum][3], YModuleShifts[stationNum][3], ZModuleShifts[stationNum][3]);
-
         TGeoCombiTrans *station_transform1 = new TGeoCombiTrans();
-        station_transform1->RotateY(-30);
+        station_transform1->RotateY(30);
         station_transform1->SetTranslation(XStationPositions[stationNum], YStationPositions[stationNum], ZStationPositions[stationNum]);
 
         station1->AddNode(module0, 0, new TGeoCombiTrans(*module0_transform));
-        station1->AddNode(module1, 1, new TGeoCombiTrans(*module1_transform));
-        station1->AddNode(module2, 2, new TGeoCombiTrans(*module2_transform));
-        station1->AddNode(module3, 3, new TGeoCombiTrans(*module3_transform));
 
         CSC->AddNode(station1, 0, station_transform1);
     }
-
-
-
-
-
 
 
     //station 2 (consisting of four modules)
@@ -289,37 +264,18 @@ void create_rootgeom_CSC_for_SRC_PNPI_2arms() {
         TGeoVolume *station2 = CreateStation(TString("station2")+TString::Itoa(stationNum, 10));
 
         TGeoVolume *module0 = CreateModule(TString("module0_")+station2->GetName());
-        TGeoVolume *module1 = CreateModule(TString("module1_")+station2->GetName());
-        TGeoVolume *module2 = CreateModule(TString("module2_")+station2->GetName());
-        TGeoVolume *module3 = CreateModule(TString("module3_")+station2->GetName());
 
         TGeoCombiTrans *module0_transform = new TGeoCombiTrans();
             module0_transform->SetTranslation(XModuleShifts[stationNum][0], YModuleShifts[stationNum][0], ZModuleShifts[stationNum][0]);
 
-        TGeoCombiTrans *module1_transform = new TGeoCombiTrans();
-            module1_transform->SetTranslation(XModuleShifts[stationNum][1], YModuleShifts[stationNum][1], ZModuleShifts[stationNum][1]);
-
-        TGeoCombiTrans *module2_transform = new TGeoCombiTrans();
-            module2_transform->SetTranslation(XModuleShifts[stationNum][2], YModuleShifts[stationNum][2], ZModuleShifts[stationNum][2]);
-
-        TGeoCombiTrans *module3_transform = new TGeoCombiTrans();
-            module3_transform->SetTranslation(XModuleShifts[stationNum][3], YModuleShifts[stationNum][3], ZModuleShifts[stationNum][3]);
-
         TGeoCombiTrans *station_transform2 = new TGeoCombiTrans();
-        station_transform2->RotateY(30);
+        station_transform2->RotateY(-30);
         station_transform2->SetTranslation(XStationPositions[stationNum], YStationPositions[stationNum], ZStationPositions[stationNum]);
 
         station2->AddNode(module0, 0, new TGeoCombiTrans(*module0_transform));
-        station2->AddNode(module1, 1, new TGeoCombiTrans(*module1_transform));
-        station2->AddNode(module2, 2, new TGeoCombiTrans(*module2_transform));
-        station2->AddNode(module3, 3, new TGeoCombiTrans(*module3_transform));
 
         CSC->AddNode(station2, 0, station_transform2);
     }
-
-
-
-
 
 
     //station 3 (consisting of four modules)
@@ -329,37 +285,18 @@ void create_rootgeom_CSC_for_SRC_PNPI_2arms() {
         TGeoVolume *station3 = CreateStation(TString("station3")+TString::Itoa(stationNum, 10));
 
         TGeoVolume *module0 = CreateModule(TString("module0_")+station3->GetName());
-        TGeoVolume *module1 = CreateModule(TString("module1_")+station3->GetName());
-        TGeoVolume *module2 = CreateModule(TString("module2_")+station3->GetName());
-        TGeoVolume *module3 = CreateModule(TString("module3_")+station3->GetName());
 
         TGeoCombiTrans *module0_transform = new TGeoCombiTrans();
             module0_transform->SetTranslation(XModuleShifts[stationNum][0], YModuleShifts[stationNum][0], ZModuleShifts[stationNum][0]);
 
-        TGeoCombiTrans *module1_transform = new TGeoCombiTrans();
-            module1_transform->SetTranslation(XModuleShifts[stationNum][1], YModuleShifts[stationNum][1], ZModuleShifts[stationNum][1]);
-
-        TGeoCombiTrans *module2_transform = new TGeoCombiTrans();
-            module2_transform->SetTranslation(XModuleShifts[stationNum][2], YModuleShifts[stationNum][2], ZModuleShifts[stationNum][2]);
-
-        TGeoCombiTrans *module3_transform = new TGeoCombiTrans();
-            module3_transform->SetTranslation(XModuleShifts[stationNum][3], YModuleShifts[stationNum][3], ZModuleShifts[stationNum][3]);
-
         TGeoCombiTrans *station_transform3 = new TGeoCombiTrans();
-        station_transform3->RotateY(30);
+        station_transform3->RotateY(-30);
         station_transform3->SetTranslation(XStationPositions[stationNum], YStationPositions[stationNum], ZStationPositions[stationNum]);
 
         station3->AddNode(module0, 0, new TGeoCombiTrans(*module0_transform));
-        station3->AddNode(module1, 1, new TGeoCombiTrans(*module1_transform));
-        station3->AddNode(module2, 2, new TGeoCombiTrans(*module2_transform));
-        station3->AddNode(module3, 3, new TGeoCombiTrans(*module3_transform));
 
         CSC->AddNode(station3, 0, station_transform3);
     }
-
-
-
-
 
 
     top->AddNode(CSC, 0);
@@ -389,204 +326,190 @@ TGeoVolume *CreateStation(TString station_name) {
 
 TGeoVolume *CreateModule(TString module_name) {
 
-    Double_t xmod1;
-    Double_t ymod1;
-    Double_t zmod1;
+     Double_t x_area_size;
+     Double_t y_area_size;
+     Double_t nW_max;
 
-    Double_t xsens1;
-    Double_t ysens1;
-    Double_t zsens1;
+    if(module_name.Contains("station0") || module_name.Contains("station2") ) { 
+     x_area_size = 50.;
+     y_area_size = 50.;
+     nW_max = 250;
+                                                                              }
+    if(module_name.Contains("station1") || module_name.Contains("station3") ) { 
+     x_area_size = 100.;
+     y_area_size = 100.;
+     nW_max = 500;
+                                                                              }
 
-    Double_t xCu1;
-    Double_t yCu1;
-    Double_t zCu1;
+    Double_t module_x_size = x_area_size;
+    Double_t module_y_size = y_area_size;
+    Double_t module_z_size = 5.;
 
-    Double_t xShiftCu1;
-    Double_t yShiftCu1;
-    Double_t zShiftCu1;
+    Double_t honeycomb_x_size = x_area_size;
+    Double_t honeycomb_y_size = y_area_size;
+    Double_t honeycomb_z_size = 0.4;
 
+    Double_t Cufoil_x_size = x_area_size;
+    Double_t Cufoil_y_size = y_area_size;
+    Double_t Cufoil_z_size = 0.0018;
+
+    Double_t Strip_Cu_x_size = x_area_size;
+    Double_t Strip_Cu_y_size = y_area_size;
+    Double_t Strip_Cu_z_size = 0.0018;
+
+    Double_t G10_x_size = x_area_size;
+    Double_t G10_y_size = y_area_size;
+    Double_t G10_z_size = 0.075;
+
+    Double_t GasVol_x_size = x_area_size;
+    Double_t GasVol_y_size = y_area_size;
+    Double_t GasVol_z_size = 0.48;
+
+    Double_t G10_cover_x_size = x_area_size;
+    Double_t G10_cover_y_size = y_area_size;
+    Double_t G10_cover_z_size = 0.02;
+
+    Double_t wireLenght = x_area_size;  // длина проволоки в см
 
 //str.find(substr) != std::string::npos
-
-//    if(module_name == "module0_station0") {
-    if(module_name.Contains("station0")) {
-     xmod1 = XGasSize[0];
-     ymod1 = YGasSize[0];
-     zmod1 = ZGasSize[0];
-
-     xsens1 = XSensSize[0];
-     ysens1 = YSensSize[0];
-     zsens1 = ZSensSize[0];
-
-     xCu1 = XCuSize[0];
-     yCu1 = YCuSize[0];
-     zCu1 = ZCuSize[0];
-
-     zShiftCu1 = ZSensSize[0] * 0.5 + ZCuSize[0] *0.5;
-
-    cout << " Module NAME"  << module_name << endl;
-
-                                          }
-
-
-//    if(module_name == "module01_station11") {
-    if(module_name.Contains("station1")) {
-     xmod1 = XGasSize[1];
-     ymod1 = YGasSize[1];
-     zmod1 = ZGasSize[1];
-
-     xsens1 = XSensSize[1];
-     ysens1 = YSensSize[1];
-     zsens1 = ZSensSize[1];
-
-     xCu1 = XCuSize[1];
-     yCu1 = YCuSize[1];
-     zCu1 = ZCuSize[1];
-
-     zShiftCu1 = ZSensSize[1] * 0.5 + ZCuSize[1] * 0.5;
-
-                                            }
-
-
-
-
-//    if(module_name == "module01_station11") {
-    if(module_name.Contains("station2")) {
-     xmod1 = XGasSize[2];
-     ymod1 = YGasSize[2];
-     zmod1 = ZGasSize[2];
-
-     xsens1 = XSensSize[2];
-     ysens1 = YSensSize[2];
-     zsens1 = ZSensSize[2];
-
-     xCu1 = XCuSize[2];
-     yCu1 = YCuSize[2];
-     zCu1 = ZCuSize[2];
-
-     zShiftCu1 = ZSensSize[3] * 0.5 + ZCuSize[3] * 0.5;
-
-                                            }
-
-
-
-
-//    if(module_name == "module01_station11") {
-    if(module_name.Contains("station3")) {
-     xmod1 = XGasSize[3];
-     ymod1 = YGasSize[3];
-     zmod1 = ZGasSize[3];
-
-     xsens1 = XSensSize[3];
-     ysens1 = YSensSize[3];
-     zsens1 = ZSensSize[3];
-
-     xCu1 = XCuSize[3];
-     yCu1 = YCuSize[3];
-     zCu1 = ZCuSize[3];
-
-     zShiftCu1 = ZSensSize[3] * 0.5 + ZCuSize[3] * 0.5;
-
-                                            }
-
-
-
 
 //    cout << " Module NAME"  << module_name << endl;
 
     //shapes
-    TGeoShape *moduleS = new TGeoBBox("moduleS", (xmod1 + 2.0*dXFrameSize)*0.5, (ymod1+dYFrameSize)*0.5, (zmod1 + 4.0*dZFiberglassPanel + 2.0*dZHoneycombPanel)*0.5);
-    TGeoShape *gasS = new TGeoBBox("gasS", xmod1*0.5, ymod1*0.5, zmod1*0.5);
-    TGeoShape *sensS = new TGeoBBox("sensS", xsens1*0.5, ysens1*0.5, zsens1*0.5);
-    TGeoShape *sensCuS = new TGeoBBox("sensCuS", xCu1*0.5, yCu1*0.5, zCu1*0.5);
-    TGeoShape *fiberglassS = new TGeoBBox("fiberglassS", xmod1*0.5, ymod1*0.5, dZFiberglassPanel*0.5);
-    TGeoShape *honeycombS = new TGeoBBox("honeycombS", xmod1*0.5, ymod1*0.5, dZHoneycombPanel*0.5);
-
-//    TGeoShape *verticalframeS = new TGeoBBox("verticalframeS", dXFrameSize*0.5, 0.5*(ymod1+dYFrameSize), (zmod1 + 4.0*dZFiberglassPanel + 2.0*dZHoneycombPanel)*0.5);
-//    TGeoShape *horizontalframeS = new TGeoBBox("horizontalframeS", xmod1*0.5, dYFrameSize*0.5, ( + 4.0*dZFiberglassPanel + 2.0*dZHoneycombPanel)*0.5);
-                                           
+    TGeoShape *moduleS = new TGeoBBox("moduleS", module_x_size*0.5, module_y_size*0.5, module_z_size*0.5);
+    TGeoShape *honeycombS = new TGeoBBox("honeycombS", honeycomb_x_size*0.5, honeycomb_y_size*0.5, honeycomb_z_size*0.5);
+    TGeoShape *CuS = new TGeoBBox("CuS", Cufoil_x_size*0.5, Cufoil_y_size*0.5, Cufoil_z_size*0.5);
+    TGeoShape *StripCuS = new TGeoBBox("StripCuS", Strip_Cu_x_size*0.5, Strip_Cu_y_size*0.5, Strip_Cu_z_size*0.5);
+    TGeoShape *G10S = new TGeoBBox("G10S", G10_z_size*0.5, G10_z_size*0.5, G10_z_size*0.5);
+    TGeoShape *gasS = new TGeoBBox("gasS", GasVol_x_size*.5, GasVol_y_size*0.5, GasVol_z_size*0.5);
+    TGeoShape *G10_coverS = new TGeoBBox("G10_coverS", G10_cover_x_size*0.5, G10_cover_y_size*0.5, G10_cover_z_size*0.5);
+    TGeoShape *AnodWireS = new TGeoTube("AnodWireS", 0.0, wireRadius, wireLenght*0.5 );
+                                                                      
     //volumes
     TGeoVolume *moduleV = new TGeoVolume(TString("moduleV_") + module_name, moduleS);
-    TGeoVolume *gasV = new TGeoVolume(TString("gasV_") + module_name, gasS);
-    TGeoVolume *sensV = new TGeoVolume(TString("CSCSensor_") + module_name, sensS);
-    TGeoVolume *sensCuV = new TGeoVolume(TString("CSCSensorCu_") + module_name, sensCuS);
-    TGeoVolume *fiberglassV = new TGeoVolume(TString("fiberglassV_") + module_name, fiberglassS);
     TGeoVolume *honeycombV = new TGeoVolume(TString("honeycombV_") + module_name, honeycombS);
-//    TGeoVolume *verticalframeV = new TGeoVolume(TString("verticalframeV_") + module_name, verticalframeS);
-//    TGeoVolume *horizontalframeV = new TGeoVolume(TString("horizontalframeV_") + module_name, horizontalframeS);
+    TGeoVolume *CuV = new TGeoVolume(TString("CSCCu_") + module_name, CuS);
+    TGeoVolume *StripCuV = new TGeoVolume(TString("CSCStripCu_") + module_name, StripCuS);
+    TGeoVolume *G10V = new TGeoVolume(TString("CSCG10_") + module_name, G10S);
+    TGeoVolume *gasV = new TGeoVolume(TString("gasV_") + module_name, gasS);
+    TGeoVolume *G10_coverV = new TGeoVolume(TString("G10_coverV_") + module_name, G10_coverS);
+    TGeoVolume *AnodWireV = new TGeoVolume(TString("AnodWire_") + module_name, AnodWireS);
 
 
     //medium
+
+    if(pHoneycomb) { 
+        honeycombV->SetMedium(pHoneycomb);
+    }
+    else Fatal("Main", "Invalid medium for module volume honeycombV!");
+
+
     if(pMedAir) moduleV->SetMedium(pMedAir);
-    else Fatal("Main", "Invalid medium for module volume!");
+    else Fatal("Main", "Invalid medium for module volume moduleV!");
 
     if(pMedArgonIsobutane7525) {
         gasV->SetMedium(pMedArgonIsobutane7525);
-        sensV->SetMedium(pMedG10);
     }
-    else Fatal("Main", "Invalid medium for module volumes!");
+    else Fatal("Main", "Invalid medium for module volumes gasV!");
+
+    if(pMedG10) {
+        G10V->SetMedium(pMedG10);
+        G10_coverV->SetMedium(pMedG10); 
+    }
+    else Fatal("Main", "Invalid medium for module volumes G10V, G10_coverV!");
 
     if(pMedCopper) {
-        sensCuV->SetMedium(pMedCopper);
+        CuV->SetMedium(pMedCopper);
+        StripCuV->SetMedium(pMedCopper);
     }
-    else Fatal("Main", "Invalid medium for module volumes!");
+    else Fatal("Main", "Invalid medium for module volumes StripCuV!");
+
+    if(pMedTungsten) {
+        AnodWireV->SetMedium(pMedTungsten);
+    }
+    else Fatal("Main", "Invalid medium for module volumes AnodWireV!");
 
 
-//    if(pMedFiberGlass) {
-//        fiberglassV->SetMedium(pMedFiberGlass);
-//        verticalframeV->SetMedium(pMedFiberGlass);
-//        horizontalframeV->SetMedium(pMedFiberGlass);
-//    }
-//    else Fatal("Main", "Invalid medium for fiberglass volume!");
 
-//    if(pMedRohacell) honeycombV->SetMedium(pMedRohacell);
-//    else Fatal("Main", "Invalid medium for honeycomb volume!");
+//visual parameters
 
-    //visual parameters
     moduleV->SetLineColor(TColor::GetColor("#cccccc"));
     moduleV->SetTransparency(20);
 
     gasV->SetLineColor(TColor::GetColor("#47ffca"));
     gasV->SetTransparency(20);
 
-//    sensV->SetLineColor(TColor::GetColor("#ff47ca"));
-    sensV->SetLineColor(TColor::GetColor("#ff47ca"));
-    sensV->SetTransparency(20);
+    G10V->SetLineColor(TColor::GetColor("#ff47ca"));
+    G10V->SetTransparency(20);
 
-//    sensCuV->SetLineColor(TColor::GetColor("#ff47ca"));
-//    sensCuV->SetLineColor(TColor::GetColor("#00b835"));
-    sensCuV->SetLineColor(TColor::GetColor("#b87200"));
-    sensCuV->SetTransparency(20);
+    CuV->SetLineColor(TColor::GetColor("#b87200"));
+    CuV->SetTransparency(20);
 
-//    fiberglassV->SetLineColor(TColor::GetColor("#ff9933"));
-//    fiberglassV->SetTransparency(20);
+    StripCuV->SetLineColor(TColor::GetColor("#b87200"));
+    StripCuV->SetTransparency(20);
 
-//    honeycombV->SetLineColor(TColor::GetColor("#ffff00"));
-//    honeycombV->SetTransparency(20);
+    StripCuV->SetLineColor(TColor::GetColor("#b87200"));
+    StripCuV->SetTransparency(20);
 
-//    verticalframeV->SetLineColor(TColor::GetColor("#9999ff"));
-//    verticalframeV->SetTransparency(20);
+    honeycombV->SetLineColor(TColor::GetColor("#00ff55"));
+    honeycombV->SetTransparency(20);
 
-//    horizontalframeV->SetLineColor(TColor::GetColor("#9999ff"));
-//    horizontalframeV->SetTransparency(20);
 
-//    gasV->AddNode(sensV, 0, new TGeoTranslation(0.0, -0.5*(YGasSize-YSensSize), 0.0));
+    Double_t z_vol_Shift = 0;
 
-//    moduleV->AddNode(gasV, 0, new TGeoTranslation(0.0, 0.0, 0.0));
+// center
 
-    moduleV->AddNode(sensV, 0, new TGeoTranslation(0.,  0., 0.0));
-    moduleV->AddNode(sensCuV, 0, new TGeoTranslation(0., 0., zShiftCu1  ));
-    moduleV->AddNode(sensCuV, 1, new TGeoTranslation(0., 0., -1.*zShiftCu1  ));
+    moduleV->AddNode(honeycombV, 0, new TGeoTranslation(0.0, 0.0, 0.0));
 
-//    moduleV->AddNode(fiberglassV, 0, new TGeoTranslation(0.0, -0.5*dYFrameSize, -(0.5*ZGasSize + 0.5*dZFiberglassPanel)));
-//    moduleV->AddNode(fiberglassV, 1, new TGeoTranslation(0.0, -0.5*dYFrameSize, +(0.5*ZGasSize + 0.5*dZFiberglassPanel)));
-//    moduleV->AddNode(honeycombV, 0, new TGeoTranslation(0.0, -0.5*dYFrameSize, -(0.5*ZGasSize + dZFiberglassPanel + 0.5*dZHoneycombPanel)));
-//    moduleV->AddNode(honeycombV, 1, new TGeoTranslation(0.0, -0.5*dYFrameSize, +(0.5*ZGasSize + dZFiberglassPanel + 0.5*dZHoneycombPanel)));
-//    moduleV->AddNode(fiberglassV, 2, new TGeoTranslation(0.0, -0.5*dYFrameSize, -(0.5*ZGasSize + dZFiberglassPanel + dZHoneycombPanel + 0.5*dZFiberglassPanel)));
-//    moduleV->AddNode(fiberglassV, 3, new TGeoTranslation(0.0, -0.5*dYFrameSize, +(0.5*ZGasSize + dZFiberglassPanel + dZHoneycombPanel + 0.5*dZFiberglassPanel)));
-//    moduleV->AddNode(verticalframeV, 0, new TGeoTranslation(+(0.5*XGasSize + 0.5*dXFrameSize), 0.0, 0.0));
-//    moduleV->AddNode(verticalframeV, 1, new TGeoTranslation(-(0.5*XGasSize + 0.5*dXFrameSize), 0.0, 0.0));
-//    moduleV->AddNode(horizontalframeV, 0, new TGeoTranslation(0.0, +(0.5*YGasSize), 0.0));
+    z_vol_Shift = honeycomb_z_size/2.+Cufoil_z_size/2.;
+    moduleV->AddNode(CuV, 4, new TGeoTranslation(0., 0., z_vol_Shift ));
+    moduleV->AddNode(CuV, 1, new TGeoTranslation(0., 0., -1.*z_vol_Shift));
+
+    z_vol_Shift = z_vol_Shift + Cufoil_z_size/2. + G10_z_size/2.;
+    moduleV->AddNode(G10V, 2, new TGeoTranslation(0.,  0., z_vol_Shift));
+    moduleV->AddNode(G10V, 0, new TGeoTranslation(0.,  0., -1.*z_vol_Shift));
+
+    z_vol_Shift = z_vol_Shift + G10_z_size/2. + Strip_Cu_z_size/2.;
+    moduleV->AddNode(StripCuV, 5, new TGeoTranslation(0., 0., z_vol_Shift ));
+    moduleV->AddNode(StripCuV, 0, new TGeoTranslation(0., 0., -1.*z_vol_Shift));
+
+    z_vol_Shift = z_vol_Shift + Strip_Cu_z_size/2. + GasVol_z_size/2.;
+    moduleV->AddNode(gasV, 1, new TGeoTranslation(0.0, 0.0, z_vol_Shift));
+    moduleV->AddNode(gasV, 0, new TGeoTranslation(0.0, 0.0, -1.*z_vol_Shift));
+
+    TGeoRotation *rotW = new TGeoRotation("",0.,90.,0.);
+ 
+    for (Int_t nW = 1; nW < nW_max; nW++) {
+     Double_t xWpos = (x_area_size/2. - fabs(nW)*0.2);
+    
+     // rotation + shift
+     gasV->AddNode(AnodWireV, nW, new TGeoCombiTrans(xWpos, 0.0, 0.0, rotW));
+     }
+
+    z_vol_Shift = z_vol_Shift + GasVol_z_size/2. + Cufoil_z_size/2.;
+    moduleV->AddNode(CuV, 6, new TGeoTranslation(0., 0., z_vol_Shift));
+    moduleV->AddNode(CuV, 3, new TGeoTranslation(0., 0., -1.*z_vol_Shift));
+
+    z_vol_Shift = z_vol_Shift + Cufoil_z_size/2. + G10_z_size/2.;
+    moduleV->AddNode(G10V, 3, new TGeoTranslation(0.,  0., z_vol_Shift));
+    moduleV->AddNode(G10V,   1, new TGeoTranslation(0., 0., -1.*z_vol_Shift));
+
+    z_vol_Shift = z_vol_Shift + G10_z_size/2. + Cufoil_z_size/2.;
+    moduleV->AddNode(CuV, 7, new TGeoTranslation(0., 0., z_vol_Shift));
+    moduleV->AddNode(CuV, 2, new TGeoTranslation(0., 0., -1.*z_vol_Shift));
+
+    z_vol_Shift = z_vol_Shift + Cufoil_z_size/2. + honeycomb_z_size/2.;
+    moduleV->AddNode(honeycombV, 2, new TGeoTranslation(0., 0., z_vol_Shift));
+    moduleV->AddNode(honeycombV, 1, new TGeoTranslation(0., 0., -1.*z_vol_Shift));
+
+    z_vol_Shift = z_vol_Shift + honeycomb_z_size/2. + G10_cover_z_size/2.;
+    moduleV->AddNode(G10_coverV, 5, new TGeoTranslation(0.,  0., z_vol_Shift));
+    moduleV->AddNode(G10_coverV, 4, new TGeoTranslation(0.,  0., -1.*z_vol_Shift));
+
+    z_vol_Shift = z_vol_Shift + G10_cover_z_size/2. + Cufoil_z_size/2.;
+    moduleV->AddNode(CuV, 9, new TGeoTranslation(0., 0., z_vol_Shift));
+    moduleV->AddNode(CuV, 8, new TGeoTranslation(0., 0., -1.*z_vol_Shift));
+
 
     return moduleV;
 }

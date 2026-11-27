@@ -1,7 +1,7 @@
 #ifndef BMNLANDRAW2DIGIT_H
 #define	BMNLANDRAW2DIGIT_H 
 
-#include "BmnLANDDigit.h"
+#include "R3BLandDigi.h"
 #include "BmnTacquilaDigit.h"
 #include "TClonesArray.h"
 

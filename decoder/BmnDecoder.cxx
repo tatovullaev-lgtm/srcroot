@@ -1523,8 +1523,8 @@ BmnStatus BmnDecoder::DecodeDataToDigiIterate()
         //     fHgndMapper->fillEvent(tdc_hgnd, fT0SyncTime, hgnd);
         if (fECALMapper)
             fECALMapper->fillEvent(adc, ecal);
-        if (fLANDMapper) 
-            fLANDMapper->fillEvent(tacquila2, land);
+//        if (fLANDMapper) 
+//            fLANDMapper->fillEvent(tacquila2, land);
         if (fTofCalMapper) 
             fTofCalMapper->fillEvent(tacquila, tofcal);
     }

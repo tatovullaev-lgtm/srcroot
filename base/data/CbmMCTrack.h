@@ -120,6 +120,7 @@ class CbmMCTrack : public TObject
      **  NDET:        Bit 58      (1 bit,  max. value   1)
      **  SiProf     Bit 59 - 60 (2 bit,  max. value   3)
      **  VACWALL:     Bit 61      (1 bit,  max. value   1)
+     **  TOFCalo:     Bit 62      (1 bit,  max. value   1)
      **  The respective point numbers can be accessed and modified with the inline functions.
      **/
     Long64_t fNPoints;

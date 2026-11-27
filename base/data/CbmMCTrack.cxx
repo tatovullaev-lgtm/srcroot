@@ -115,7 +115,7 @@ void CbmMCTrack::Print(Int_t trackId) const
                << ", CSC " << GetNPoints(kCSC) << ", SI " << GetNPoints(kSILICON) << ", FD " << GetNPoints(kFD)
                << ", ARMs " << GetNPoints(kARMTRIG) << ", BC " << GetNPoints(kBC) << ", SCWALL " << GetNPoints(kSCWALL)
                << ", HODO " << GetNPoints(kHODO) << ", SiMD " << GetNPoints(kSiMD) << ", SiBT " << GetNPoints(kSiBT)
-               << ", SiProf " << GetNPoints(kSiProf) << ", VACWALL " << GetNPoints(kVACWALL);
+               << ", SiProf " << GetNPoints(kSiProf) << ", TOFCalo " << GetNPoints(kTOFCalo) << ", VACWALL " << GetNPoints(kVACWALL);
 }
 
 // -----   Public method GetMass   -----------------------------------------
@@ -193,6 +193,8 @@ Long64_t CbmMCTrack::GetNPoints(DetectorId detId) const
         return ((fNPoints & ((Long64_t)1 << 60)) >> 60);
     else if (detId == kVACWALL)
         return ((fNPoints & ((Long64_t)1 << 61)) >> 61);
+    else if (detId == kTOFCalo)
+        return ((fNPoints & ((Long64_t)1 << 62)) >> 62);
     else {
         LOG(error) << "GetNPoints: Unknown detector ID " << detId;
         return 0;
@@ -415,6 +417,15 @@ void CbmMCTrack::SetNPoints(Int_t iDet, Long64_t nPoints)
         else if (nPoints > 1)
             nPoints = 1;
         fNPoints = (fNPoints & (~((Long64_t)1 << 61))) | (nPoints << 61);
+    }
+
+    else if (iDet == kTOFCalo)
+    {
+        if (nPoints < 0)
+            nPoints = 0;
+        else if (nPoints > 1)
+            nPoints = 1;
+        fNPoints = (fNPoints & (~((Long64_t)1 << 62))) | (nPoints << 62);
     }
 
     else

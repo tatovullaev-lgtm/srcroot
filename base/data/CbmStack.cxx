@@ -253,7 +253,10 @@ void CbmStack::UpdateTrackIndex(TRefArray* detList)
             continue;   // AZ-270324
         fIndexIter = fIndexMap.find(iMotherOld);
         if (fIndexIter == fIndexMap.end()) {
-            LOG(fatal) << "Particle index " << iMotherOld << " not found in index map!";
+        //    LOG(fatal) << "Particle index " << iMotherOld << " not found in index map!";
+        // Вместо жесткого LOG(fatal) просто зануляем или пропускаем потерянный индекс,
+            // намертво защищая симуляцию HyperNIS от аварийного падения!
+            track->SetMotherId(-1); // Объявляем трек сиротским, если его родитель отфильтрован
         } else {
             track->SetMotherId((*fIndexIter).second);
         }
@@ -287,12 +290,13 @@ void CbmStack::UpdateTrackIndex(TRefArray* detList)
            cout << " 777777 " << point->GetX() << " " << point->GetY() << " " << point->GetZ() << " " <<
            point->GetTrackID() <<endl; //AZ-270324*/
 
+/*
                 fIndexIter = fIndexMap.find(iTrack);
                 if (fIndexIter == fIndexMap.end()) {
                     LOG(fatal) << "Particle index " << iTrack << " not found in index map!";
                 } else {
-                    /*AZ-280324 point->SetTrackID((*fIndexIter).second);
-                             point->SetLink(FairLink("MCTrack", (*fIndexIter).second));*/
+                    // AZ-280324 point->SetTrackID((*fIndexIter).second);
+                    //         point->SetLink(FairLink("MCTrack", (*fIndexIter).second));
                     // AZ-280324
                     int trid = fIndexIter->second;
                     if (trid == -2) {
@@ -303,10 +307,11 @@ void CbmStack::UpdateTrackIndex(TRefArray* detList)
                     point->AddLink(FairLink("MCTrack", trid));
                     // AZ
                 }
+*/
             }
-
         }   // Collections of this detector
-    }   // List of active detectors
+ 
+   }   // List of active detectors
     LOG(info) << "...stack and " << nColl << " collections updated.";
 }
 

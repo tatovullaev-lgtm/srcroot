@@ -30,6 +30,7 @@ enum DetectorId
     kSiProf,    // SiProf (Silicon Beam Profilometer)
     kARMTRIG,   // ARMTRIG(X1, Y1, X2, Y2 for SRC arms)
     kBC,        // Beam Counter triggers
+    kTOFCalo,        // Beam Counter triggers
     kSCWALL,    // SCintillator WALL
     kHODO,      // HODOscope
     kFHCAL,     // Forward Hadron Calorimeter

@@ -454,9 +454,30 @@ void BmnLANDRaw2Digit::fillEvent(TClonesArray const *tacquila_array,
 	* diff_sync.energy_diff1 * diff_sync.energy_sync;
       Float_t vscint = m_vscint[det.plane][det.bar].vscint;
       Float_t position = (time1 - time0) * vscint;
-      new (ar_land[land_array->GetEntriesFast()]) BmnLANDDigit(det.plane,
-	  det.bar, tacquila0, tacquila1, time0, time1, energy0, energy1,
-	  position);
+//      new (ar_land[land_array->GetEntriesFast()]) R3BLandDigi(det.plane,
+//	  det.bar, tacquila0, tacquila1, time0, time1, energy0, energy1,
+//	  position);
+      // 1. Вычисляем сквозной номер планки (20 планок на плоскость)
+      Int_t paddleNr = (det.plane - 1) * 20 + det.bar;
+
+      // 2. Вычисляем средние значения времени и заряда
+      Double_t t_mean = (time0 + time1) / 2.0;
+      Double_t q_mean = (energy0 + energy1) / 2.0;
+
+      // 3. Вызываем существующий конструктор R3B с правильным набором аргументов
+      new (ar_land[land_array->GetEntriesFast()]) R3BLandDigi(
+          paddleNr,   // Int_t paddle
+          time0,      // Double_t tdcL
+          time1,      // Double_t tdcR
+          t_mean,     // Double_t tdc
+          energy0,    // Double_t qdcL
+          energy1,    // Double_t qdcR
+          q_mean,     // Double_t qdc
+          position,   // Double_t xx (координата вдоль планки)
+          0.0,        // Double_t yy
+          det.plane * 10.0 // Double_t zz (координата плоскости вдоль пучка)
+      );
+
     }
   }
 }

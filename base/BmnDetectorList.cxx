@@ -66,6 +66,9 @@ void BmnDetectorList::GetSystemName(DetectorId det, TString& name)
         case kBC:
             name = "bc";
             break;
+        case kTOFCalo:
+            name = "TOFCalo";
+            break;
         case kSCWALL:
             name = "scwall";
             break;
@@ -168,6 +171,9 @@ void BmnDetectorList::GetSystemNameCaps(DetectorId det, TString& name)
             break;
         case kBC:
             name = "BC";
+            break;
+        case kTOFCalo:
+            name = "TOFCalo";
             break;
         case kSCWALL:
             name = "SCWALL";

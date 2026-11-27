@@ -237,16 +237,21 @@ void create_rootgeom_nDet_PROTOTYPE_ONEDET_12x12cm_9mods_4x4cm_with_rows_columns
     // --------------   Create geometry and global top volume  --------------------
     gGeoManager = (TGeoManager*)gROOT->FindObject("FAIRGeom");
     gGeoManager->SetName(geoDetectorName + "_geom");
-    TGeoVolume* top = new TGeoVolumeAssembly(BmnNdetGeoPar::fTopVolumeName);
+//YN    TGeoVolume* top = new TGeoVolumeAssembly(BmnNdetGeoPar::fTopVolumeName);
+    TGeoVolume* top = new TGeoVolumeAssembly("TOP");
     top->SetMedium(pMedAir);
     gGeoManager->SetTopVolume(top);
 
     // Define ZDC Geometry
-    TGeoVolume* NDET_common = new TGeoVolumeAssembly(BmnNdetGeoPar::fCommonVolumeName);
+//    TGeoVolume* NDET_common = new TGeoVolumeAssembly(BmnNdetGeoPar::fCommonVolumeName);
+    TGeoVolume* NDET_common = new TGeoVolumeAssembly("NDET_common");
     NDET_common->SetMedium(pMedAir);
 
-    TGeoBBox* ZDCS = new TGeoBBox(BmnNdetGeoPar::fDetectorVolumeName, Zdc_X_size, Zdc_Y_size, Zdc_Z_size);
-    TGeoVolume* ZDCV = new TGeoVolume(BmnNdetGeoPar::fDetectorVolumeName, ZDCS);
+//    TGeoBBox* ZDCS = new TGeoBBox(BmnNdetGeoPar::fDetectorVolumeName, Zdc_X_size, Zdc_Y_size, Zdc_Z_size);
+    TGeoBBox* ZDCS = new TGeoBBox("ndet", Zdc_X_size, Zdc_Y_size, Zdc_Z_size);
+
+//    TGeoVolume* ZDCV = new TGeoVolume(BmnNdetGeoPar::fDetectorVolumeName, ZDCS);
+    TGeoVolume* ZDCV = new TGeoVolume("ndet", ZDCS);
     ZDCV->SetMedium(pMedAir);   // done from Air, so do not insert Air when fill module with materials
 
     TGeoBBox* zdcModuleS_NICA[Int_t(Zdc_NRows_NICA * Zdc_NColumns_NICA)];
@@ -268,17 +273,17 @@ void create_rootgeom_nDet_PROTOTYPE_ONEDET_12x12cm_9mods_4x4cm_with_rows_columns
             iMod = iy * Zdc_NColumns_NICA + ix;
             modNb = iMod + 1;
 
-            zdcModuleS_NICA[iMod] = new TGeoBBox(BmnNdetGeoPar::fModuleVolumeName,
+            zdcModuleS_NICA[iMod] = new TGeoBBox("ndetmod",
                                                  Zdc_module_X_size_NICA,
                                                  Zdc_module_Y_size_NICA,
                                                  Zdc_module_Z_size_NICA);
-            zdcModuleV_NICA[iMod] = new TGeoVolume(BmnNdetGeoPar::fModuleVolumeName, zdcModuleS_NICA[iMod]);
+            zdcModuleV_NICA[iMod] = new TGeoVolume("ndetmod", zdcModuleS_NICA[iMod]);
             zdcModuleV_NICA[iMod]->SetMedium(pMedAir);
 
             rowNb = Zdc_NColumns_NICA - iy;
             columnNb = Zdc_NRows_NICA - ix;
             zdcModuleV_NICA[iMod]->SetName(Form("%s_%d_%d",
-                                                (BmnNdetGeoPar::fModuleVolumeName).Data(),
+                                                ("ndetmod"),
                                                 rowNb,
                                                 columnNb));   // ix+1 - columnNb //new numbering
             cout << "zdcModuleV_NICA " << zdcModuleV_NICA[iMod]->GetName() << " " << rowNb << " " << columnNb << " "
@@ -411,9 +416,14 @@ int FillModule_NICA_simple(TGeoVolume* mother_volume_NICA)
     Double_t Scint_edge_Z_coord[Zdc_NSlises_in_module];   // 5Pb,9Cu
 
     // Shapes
+//        new TGeoBBox(BmnNdetGeoPar::Pb_name_NICA_5mm, Zdc_Pb_X_size_5mm, Zdc_Pb_Y_size_5mm, Zdc_Pb_Z_size_5mm);
+
     TGeoShape* PbS_NICA_5mm =
-        new TGeoBBox(BmnNdetGeoPar::Pb_name_NICA_5mm, Zdc_Pb_X_size_5mm, Zdc_Pb_Y_size_5mm, Zdc_Pb_Z_size_5mm);
-    TGeoVolume* PbV_NICA_5mm = new TGeoVolume(BmnNdetGeoPar::Pb_name_NICA_5mm, PbS_NICA_5mm);
+    new TGeoBBox("ndetpb5", Zdc_Pb_X_size_5mm, Zdc_Pb_Y_size_5mm, Zdc_Pb_Z_size_5mm);
+    TGeoVolume* PbV_NICA_5mm = new TGeoVolume("ndetpb5", PbS_NICA_5mm);
+
+
+//    TGeoVolume* PbV_NICA_5mm = new TGeoVolume(BmnNdetGeoPar::Pb_name_NICA_5mm, PbS_NICA_5mm);
     PbV_NICA_5mm->SetLineColor(kBlue);
     PbV_NICA_5mm->SetFillColor(kBlue);
     TGeoMedium* Pb_medium_NICA_5mm = pMedLead;   // set medium
@@ -422,9 +432,13 @@ int FillModule_NICA_simple(TGeoVolume* mother_volume_NICA)
     else
         Fatal("Main", "Invalid medium for Pb_NICA_5mm!");
 
-    TGeoShape* PbS_NICA_10mm =
-        new TGeoBBox(BmnNdetGeoPar::Pb_name_NICA_10mm, Zdc_Pb_X_size_10mm, Zdc_Pb_Y_size_10mm, Zdc_Pb_Z_size_10mm);
-    TGeoVolume* PbV_NICA_10mm = new TGeoVolume(BmnNdetGeoPar::Pb_name_NICA_10mm, PbS_NICA_10mm);
+//        new TGeoBBox(BmnNdetGeoPar::Pb_name_NICA_10mm, Zdc_Pb_X_size_10mm, Zdc_Pb_Y_size_10mm, Zdc_Pb_Z_size_10mm);
+//    TGeoVolume* PbV_NICA_10mm = new TGeoVolume(BmnNdetGeoPar::Pb_name_NICA_10mm, PbS_NICA_10mm);
+     TGeoShape* PbS_NICA_10mm =
+      new TGeoBBox("ndetpb10", Zdc_Pb_X_size_10mm, Zdc_Pb_Y_size_10mm, Zdc_Pb_Z_size_10mm);
+      TGeoVolume* PbV_NICA_10mm = new TGeoVolume("ndetpb10", PbS_NICA_10mm);
+
+
     PbV_NICA_10mm->SetLineColor(kMagenta);
     PbV_NICA_10mm->SetFillColor(kMagenta);
     TGeoMedium* Pb_medium_NICA_10mm = pMedCopper;   // set medium
@@ -434,9 +448,11 @@ int FillModule_NICA_simple(TGeoVolume* mother_volume_NICA)
         Fatal("Main", "Invalid medium for Pb_NICA_10mm!");
 
     TGeoShape* zdcSensitiveVolumeS_NICA =
-        new TGeoBBox(BmnNdetGeoPar::SensitiveVolume_name_NICA, Zdc_Sc_X_size, Zdc_Sc_Y_size, Zdc_Sc_Z_size);
+         new TGeoBBox("ndetsens", Zdc_Sc_X_size, Zdc_Sc_Y_size, Zdc_Sc_Z_size);
+//        new TGeoBBox(BmnNdetGeoPar::SensitiveVolume_name_NICA, Zdc_Sc_X_size, Zdc_Sc_Y_size, Zdc_Sc_Z_size);
     TGeoVolume* zdcSensitiveVolumeV_NICA =
-        new TGeoVolume(BmnNdetGeoPar::SensitiveVolume_name_NICA, zdcSensitiveVolumeS_NICA);
+        new TGeoVolume("ndetsens", zdcSensitiveVolumeS_NICA);
+//        new TGeoVolume(BmnNdetGeoPar::SensitiveVolume_name_NICA, zdcSensitiveVolumeS_NICA);
     zdcSensitiveVolumeV_NICA->SetLineColor(kRed);
     zdcSensitiveVolumeV_NICA->SetFillColor(kRed);
     TGeoMedium* Sc_medium_NICA = pMedScint;   // set medium
@@ -446,9 +462,11 @@ int FillModule_NICA_simple(TGeoVolume* mother_volume_NICA)
         Fatal("Main", "Invalid medium for Sc_NICA!");
 
     TGeoShape* zdcSensitiveVolumeS_VETO =
-        new TGeoBBox(BmnNdetGeoPar::SensitiveVolume_name_VETO, Zdc_Veto_X_size, Zdc_Veto_Y_size, Zdc_Veto_Z_size);
+        new TGeoBBox("ndetvetosens", Zdc_Veto_X_size, Zdc_Veto_Y_size, Zdc_Veto_Z_size);
+//        new TGeoBBox(BmnNdetGeoPar::SensitiveVolume_name_VETO, Zdc_Veto_X_size, Zdc_Veto_Y_size, Zdc_Veto_Z_size);
     TGeoVolume* zdcSensitiveVolumeV_VETO =
-        new TGeoVolume(BmnNdetGeoPar::SensitiveVolume_name_VETO, zdcSensitiveVolumeS_VETO);
+        new TGeoVolume("ndetvetosens", zdcSensitiveVolumeS_VETO);
+//        new TGeoVolume(BmnNdetGeoPar::SensitiveVolume_name_VETO, zdcSensitiveVolumeS_VETO);
     zdcSensitiveVolumeV_VETO->SetLineColor(kGray);
     zdcSensitiveVolumeV_VETO->SetFillColor(kGray);
     TGeoMedium* Sc_medium_VETO = pMedScint;   // set medium
@@ -457,8 +475,11 @@ int FillModule_NICA_simple(TGeoVolume* mother_volume_NICA)
     else
         Fatal("Main", "Invalid medium for VETO!");
 
-    TGeoShape* G10S_NICA = new TGeoBBox(BmnNdetGeoPar::G10_name_NICA, Zdc_G10_X_size, Zdc_G10_Y_size, Zdc_G10_Z_size);
-    TGeoVolume* G10V_NICA = new TGeoVolume(BmnNdetGeoPar::G10_name_NICA, G10S_NICA);
+//    TGeoShape* G10S_NICA = new TGeoBBox(BmnNdetGeoPar::G10_name_NICA, Zdc_G10_X_size, Zdc_G10_Y_size, Zdc_G10_Z_size);
+//    TGeoVolume* G10V_NICA = new TGeoVolume(BmnNdetGeoPar::G10_name_NICA, G10S_NICA);
+
+    TGeoShape* G10S_NICA = new TGeoBBox("ndetg10", Zdc_G10_X_size, Zdc_G10_Y_size, Zdc_G10_Z_size);
+    TGeoVolume* G10V_NICA = new TGeoVolume("ndetg10", G10S_NICA);
     G10V_NICA->SetLineColor(kOrange - 7);
     G10V_NICA->SetFillColor(kOrange - 7);
     TGeoMedium* G10_medium_NICA = pMedG10;   // set medium
@@ -468,8 +489,11 @@ int FillModule_NICA_simple(TGeoVolume* mother_volume_NICA)
         Fatal("Main", "Invalid medium for G10_NICA!");
 
     TGeoShape* PLAS_NICA =
-        new TGeoBBox(BmnNdetGeoPar::PLA_name_NICA, Zdc_PLA_X_size_5mm, Zdc_PLA_Y_size_5mm, Zdc_PLA_Z_size_5mm);
-    TGeoVolume* PLAV_NICA = new TGeoVolume(BmnNdetGeoPar::PLA_name_NICA, PLAS_NICA);
+      new TGeoBBox("ndetpla", Zdc_PLA_X_size_5mm, Zdc_PLA_Y_size_5mm, Zdc_PLA_Z_size_5mm);
+      TGeoVolume* PLAV_NICA = new TGeoVolume("ndetpla", PLAS_NICA);
+
+//        new TGeoBBox(BmnNdetGeoPar::PLA_name_NICA, Zdc_PLA_X_size_5mm, Zdc_PLA_Y_size_5mm, Zdc_PLA_Z_size_5mm);
+//    TGeoVolume* PLAV_NICA = new TGeoVolume(BmnNdetGeoPar::PLA_name_NICA, PLAS_NICA);
     PLAV_NICA->SetLineColor(kViolet);
     PLAV_NICA->SetFillColor(kViolet);
     TGeoMedium* PLA_medium_NICA = pMedPLA;   // set medium

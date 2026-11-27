@@ -113,7 +113,7 @@ Set(HEADERS)
 Set(LINKDEF MonitorLinkDef.h)
 Set(LIBRARY_NAME BmnMonitor)
 Set(DEPENDENCIES BmnQa BmnGlobalTracking BmnTracking BmnDecoder Alignment
-    FHCal ScWall Hodo Ndet Zdc Ecal TOF1 TofCal LAND Gem Silicon SiBT CSC VSP
+    FHCal ScWall Hodo Ndet Zdc Ecal TOF1 TofCal R3BLand Gem Silicon SiBT CSC VSP
     BmnBase BmnField DbTools ElogDb UniDb FairMQ::FairMQ Base Core ${ZeroMQ_LIBRARY_SHARED})
 
 #ROOT_GENERATE_DICTIONARY(bmn-mon-prof-dict BmnMonProf.cxx MODULE bmn-mon-prof LINKDEF MonitorLinkDef.h)
