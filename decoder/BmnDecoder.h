@@ -447,6 +447,7 @@ class BmnDecoder : public BmnTask
     // Digi arrays
     TClonesArray* silicon;
     TClonesArray* siliconHit;
+    TClonesArray* siliconCluster;
     TClonesArray* sibt;
     TClonesArray* gem;
     TClonesArray* csc;

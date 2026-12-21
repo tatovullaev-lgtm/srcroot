@@ -15,6 +15,7 @@
 #pragma link C++ class BmnSiliconHitMaker + ;
 #pragma link C++ class BmnSiliconDigit + ;
 #pragma link C++ class SiliconHit + ;
+#pragma link C++ class SiliconCluster + ;
 #pragma link C++ class BmnSiliconTrack + ;
 #pragma link C++ class BmnSiliconHitProducer + ;
 #pragma link C++ class BmnSiliconHitProducerSRC + ;

@@ -26,7 +26,9 @@
 #include "UniDetectorParameter.h"
 #include "UniRawFile.h"
 #include "UniRun.h"
+#include "SiliconRaw2Cluster.h"
 #include <cstdlib>
+#include <cstring>
 // Double_t realtime = 0.0;
 // Double_t converterTime = 0.0;
 
@@ -116,6 +118,7 @@ BmnDecoder::BmnDecoder(TString file, TString outfile, ULong_t nEvents, ULong_t p
     , t0raw(nullptr)
     , silicon(nullptr)
     , siliconHit(nullptr)
+    , siliconCluster(nullptr)
     , sibt(nullptr)
     , gem(nullptr)
     , csc(nullptr)
@@ -273,6 +276,8 @@ BmnDecoder::~BmnDecoder()
         delete silicon;
     if (siliconHit)
         delete siliconHit;
+    if (siliconCluster)
+        delete siliconCluster;
     if (tof400)
         delete tof400;
     if (tof700)
@@ -645,8 +650,13 @@ BmnStatus BmnDecoder::DecodeOffline()
                 timer.Start();
                 if (fSiliconMapper)
                     fSiliconMapper->FillEvent(adc128, silicon);
-                if (fSiliconHitMaker)
+                if (fSiliconHitMaker) {
                     fSiliconHitMaker->FillEvent(adc128, siliconHit);
+                
+                    if (siliconCluster) {
+                        SiliconRaw2Cluster::FillEvent(*siliconHit, *siliconCluster);
+                    }
+                }
                 timer.Stop();
                 // rtime = timer.RealTime();
                 // ctime = timer.CpuTime();
@@ -1074,6 +1084,11 @@ void BmnDecoder::InitMappers(std::function<void(TString, TObject*)> branch_reg_f
             siliconHit = new TClonesArray("SiliconHit");
             Register_Fun("SILICON_HIT", &siliconHit);
             fSiliconHitMaker = new SiliconRaw2Hit(fSiliconMapper->GetMap());
+            const char* clusterFlag = std::getenv("SRCROOT_SILICON_CLUSTER");
+            if (clusterFlag && std::strcmp(clusterFlag, "1") == 0) {
+                siliconCluster = new TClonesArray("SiliconCluster");
+                Register_Fun("SILICON_CLUSTER", &siliconCluster);
+            }
         }
 #ifdef ADC_QA
         fFsdQa = new BmnAdcQA(fPeriodId, run4init, "FSD");
@@ -1316,6 +1331,8 @@ void BmnDecoder::ClearDigiArrays()
         silicon->Delete();
     if (siliconHit)
         siliconHit->Delete();
+    if (siliconCluster)
+        siliconCluster->Delete();
     if (tof400)
         tof400->Delete();
     if (tof700)
