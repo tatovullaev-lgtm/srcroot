@@ -32,11 +32,13 @@ TGeoManager* gGeoMan = NULL;
 
     //Yoke parameters:
     const double XSizeYoke = 450.;//700.0; //cm
-    const double YSizeYoke = 315.;//448.0; //452;
+//    const double YSizeYoke = 315.;//448.0; //452;
+    const double YSizeYoke = 337.;//448.0; //452;
     const double ZSizeYoke = 190;//260.0;
 
     const double XSizeInnerSpaceInYoke = 272.0; // x-inner size of empty space in yoke
-    const double YSizeInnerSpaceInYoke = 140.; // y-inner size of empty space in yoke
+    const double YSizeInnerSpaceInYoke = 162.; // y-inner size of empty space in yoke
+//    const double YSizeInnerSpaceInYoke = 140.; // y-inner size of empty space in yoke
     const double ZSizeInnerSpaceInYoke = ZSizeYoke + 0.01; // z-inner size of empty space in yoke
 
     double AngleOfBevelYoke = 40.0;
@@ -58,7 +60,10 @@ TGeoManager* gGeoMan = NULL;
     const double LengthCoilLongSide = (ZSizeCoil-2*WidthCoil) - 2*RMinCoil;
 
     //const double YDistanceBetweenCoils = 50.0; //DK
+// wrk point
      double YDistanceBetweenCoils = 67.5; //DK
+//     double YDistanceBetweenCoils = YSizeInnerSpaceInYoke - 2.0 * YSizeCoil; // 46.0 см
+//     double YDistanceBetweenCoils = 27.5; //DK
 //    const double YDistanceBetweenCoils = 20.; //DK
 
     //Pole parameters
@@ -68,8 +73,8 @@ TGeoManager* gGeoMan = NULL;
 //    const double YDistanceBetweenPoles = 20.;//70.;//107.0; //DK
 
     const double XSizePole = 100.;
-//    const double YSizePole = (YSizeInnerSpaceInYoke - YDistanceBetweenPoles)/2;
-    const double YSizePole = 60.;
+    const double YSizePole = (YSizeInnerSpaceInYoke - YDistanceBetweenPoles)/2;  // 47.5 cm
+//    const double YSizePole = 60.;
 //    std::cout << "  POLE  " << YSizePole << std::endl;
 
     const double ZSizePole = 150.;//249.0;
